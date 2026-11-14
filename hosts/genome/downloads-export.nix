@@ -12,11 +12,32 @@
 # so v3 is the newest protocol the NAS can actually speak.
 {
   config,
+  lib,
+  pkgs,
   ...
 }:
 
 let
   nasTailnetIp = "100.86.179.75";
+  tailnetIp = config.my.tailscale.self.ip;
+
+  # nfsd binds to the tailscale address alone (hostName below), so it must not
+  # start before that address exists. At boot nfs-server used to race tailscaled
+  # and die with errno 99 ("Cannot assign requested address"), which kept the
+  # export dead until some later rebuild happened to restart it (measured: the
+  # address shows up ~2 min after tailscaled starts, so ordering alone is not
+  # enough).
+  waitForTailnetIp = pkgs.writeShellScript "nfs-wait-tailscale-ip" ''
+    for _ in $(${pkgs.coreutils}/bin/seq 1 150); do
+      if ${pkgs.iproute2}/bin/ip -4 -o addr show tailscale0 2>/dev/null \
+        | ${pkgs.gnugrep}/bin/grep -qF '${tailnetIp}/32'; then
+        exit 0
+      fi
+      ${pkgs.coreutils}/bin/sleep 2
+    done
+    echo "nfs: ${tailnetIp} never appeared on tailscale0" >&2
+    exit 1
+  '';
 in
 {
   services.nfs = {
@@ -31,7 +52,7 @@ in
 
     server = {
       enable = true;
-      hostName = config.my.tailscale.self.ip;
+      hostName = tailnetIp;
 
       # Read-only: the NAS only ever reads. Default root_squash maps the NAS
       # root to nobody, which can still read everything because qBittorrent's
@@ -45,6 +66,15 @@ in
           ];
         };
       };
+    };
+  };
+
+  systemd.services.nfs-server = {
+    wants = [ "tailscaled.service" ];
+    after = [ "tailscaled.service" ];
+    serviceConfig = {
+      TimeoutStartSec = "10min";
+      ExecStartPre = lib.mkAfter [ "${waitForTailnetIp}" ];
     };
   };
 
