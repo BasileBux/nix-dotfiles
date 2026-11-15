@@ -70,6 +70,21 @@
               loopback port. Inert unless the tailscale module is enabled.
             '';
           };
+
+          serveRoot = lib.mkOption {
+            type = lib.types.nullOr lib.types.port;
+            default = null;
+            description = ''
+              Local loopback port to proxy at the root of this node's own
+              MagicDNS name (https://<hostname>.<tailnetDomain>).
+
+              Unlike my.tailscale.serve this creates no Tailscale Service: it
+              needs no admin approval and consumes no Service slot. The tailnet
+              is soft-limited to 10 active Services, and an 11th is advertised
+              with a TailVIP but never becomes approveable (no "Service hosts"
+              entry appears in the admin console).
+            '';
+          };
         };
       };
   };
@@ -143,6 +158,9 @@
                       name: serve:
                       "${lib.getExe config.services.tailscale.package} serve --bg --service=svc:${name} --https=443 http://127.0.0.1:${toString serve.port}"
                     ) config.my.tailscale.serve
+                    ++ lib.optional (config.my.tailscale.serveRoot != null) (
+                      "${lib.getExe config.services.tailscale.package} serve --bg --https=443 http://127.0.0.1:${toString config.my.tailscale.serveRoot}"
+                    )
                   )
                 );
               };

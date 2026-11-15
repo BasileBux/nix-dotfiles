@@ -37,7 +37,7 @@ All NixOS hosts share the same user setup conventions: SSH on port **2222**, key
 ### genome — Raspberry Pi 5 home server (aarch64)
 
 - Cortex-A76, 16 GB RAM, 1 TB NVMe. Always-on, on the home LAN.
-- **Runs the services**: vaultwarden, jellyfin (+ seerr), linkwarden (+ meilisearch, postgresql), qbittorrent (+ prowlarr, radarr, sonarr), upsnap, simple-todo. Also the only host with `wheelNeedsPassword = false` (no sudo password).
+- **Runs the services**: vaultwarden, jellyfin (+ seerr), linkwarden (+ meilisearch, postgresql), qbittorrent (+ prowlarr, radarr, sonarr), upsnap, ntfy. Also the only host with `wheelNeedsPassword = false` (no sudo password).
 - **Do NOT touch boot config casually**: firmware-direct kernel boot (no U-Boot), and previously-added `crashkernel`/`ramoops` kernel params hard-hung the boot. See the comments in `~/nixos/hosts/genome/extra-config.nix` before changing anything boot-related. Recovery requires power cycle + editing `cmdline.txt` from the installer.
 - Builds against the `nixos-raspberrypi` fork, not nixpkgs.
 - Tailscale IP `100.82.254.103` (user `basileb`). SSH alias `genome`.

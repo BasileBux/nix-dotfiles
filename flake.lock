@@ -667,29 +667,8 @@
         "nixos-hardware": "nixos-hardware",
         "nixos-raspberrypi": "nixos-raspberrypi",
         "nixpkgs": "nixpkgs_3",
-        "simple-todo": "simple-todo",
         "systems": "systems_2",
         "zen-browser": "zen-browser"
-      }
-    },
-    "simple-todo": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1787314958,
-        "narHash": "sha256-pKkC77I8hKx5ys8iHFKBlHOmPMo5c14NgQyhi8Sj7bA=",
-        "owner": "BasileBux",
-        "repo": "simple-todo",
-        "rev": "37af9955ca7c1984afafd71bf060deaf9d1a0abc",
-        "type": "github"
-      },
-      "original": {
-        "owner": "BasileBux",
-        "repo": "simple-todo",
-        "type": "github"
       }
     },
     "systems": {

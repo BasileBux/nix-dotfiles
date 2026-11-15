@@ -23,18 +23,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    simple-todo = {
-      url = "github:BasileBux/simple-todo";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     hyprland.url = "github:hyprwm/hyprland";
 
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
     nixos-raspberrypi = {
       # Pin to the commit our installer artifact was built from (nixpkgs
       # 26.05.20260820): its kernel/firmware closures are cached against that

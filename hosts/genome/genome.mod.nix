@@ -19,9 +19,9 @@
           tailscale
           vaultwarden
           linkwarden
+          ntfy
           jellyfin
           upsnap
-          simple-todo
           syncthing
           smb
         ];
