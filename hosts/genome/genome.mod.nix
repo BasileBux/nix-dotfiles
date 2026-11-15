@@ -31,6 +31,7 @@
           ./services.nix
           ./qbittorrent.nix
           ./downloads-export.nix
+          ./media-watchdog.nix
           {
             my.nushell.accentColor = "#fb1e2e";
             my.ssh.enableFail2ban = false;

@@ -166,6 +166,11 @@
               builtins.length simon.config.my.secrets.requested
               == builtins.length (lib.unique simon.config.my.secrets.requested)
           );
+          media-watchdog = pkgs.runCommand "media-watchdog-unit-tests" { } ''
+            cd ${../packages/media-watchdog}
+            export PYTHONDONTWRITEBYTECODE=1
+            ${pkgs.python3}/bin/python3 test_media_watchdog.py > $out
+          '';
         }
         // lib.optionalAttrs (system == "x86_64-linux") {
           generated-config =
