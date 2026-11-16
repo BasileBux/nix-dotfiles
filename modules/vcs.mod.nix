@@ -55,6 +55,18 @@
               key = osConfig.my.vcs.signingkey;
             };
             revsets.git-sign-on-push = "~signed() & mine()";
+            # origin carries WIP sync (push-*) and trunk; gh is release-only
+            remotes = {
+              origin.auto-track-bookmarks = ''"main" | "push-*"'';
+              gh.auto-track-bookmarks = "main";
+            };
+            # both remotes must be named explicitly: it also shields the aliases
+            # from stale per-repo `git.push` overrides
+            git.push = "origin";
+            aliases = {
+              sync = [ "git" "push" "--remote" "origin" "--change" "@" ];
+              release = [ "git" "push" "--remote" "gh" "--bookmark" "main" ];
+            };
           };
         };
         home.packages = with pkgs; [
