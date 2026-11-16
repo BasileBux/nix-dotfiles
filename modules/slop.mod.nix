@@ -24,6 +24,7 @@
           "pi/AGENTS.md".source = ../config/slop/AGENTS.md;
           "pi/themes".source = ../config/pi/themes;
           "pi/skills".source = ../config/pi/skills;
+          "pi/extensions".source = ../config/pi/extensions;
         };
 
         home.sessionVariables = {

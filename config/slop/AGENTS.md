@@ -11,6 +11,13 @@ This machine runs NixOS. Here is what you need to know:
 - **Always `eval` the nix code**: if you are explicitly asked to write some nix config, always run some evaluation command to check if what you wrote is actually correct and works. However, you should add flags like `--no-build` to not do the changes on the system and let the user do that.
 - **Do not try `apt`, `pip`, `npm install -g`, or `sudo make install`.** They will not work as you expect.
 
+## Phone notifications
+
+A `notify_phone` tool exists (pi extension in `config/pi/extensions/notify-phone.ts`): it sends a push notification to my phone through self-hosted ntfy on genome.
+
+- If I say "ping my phone" / "notify me when done" (or anything similar), call `notify_phone` **once, at the very end of the task** — after builds, checks and all other work have finished — with a short summary of the outcome.
+- **Never call `notify_phone` unless explicitly asked.** Task completion alone is not a trigger; only an explicit request from me is.
+
 ## VCS
 
 Never use version control systems if not explicitly asked to. If you absolutely need to use one but wasn't asked to, ask the user first.
