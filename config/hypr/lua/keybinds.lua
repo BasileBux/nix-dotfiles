@@ -50,50 +50,13 @@ local close_win = function()
 end
 
 -- ----------------
--- PIP FOLLOW
+-- GLOBAL SHORTCUTS
 -- ----------------
--- Move the PiP window to whatever regular workspace is active, so it follows
--- you around. Never moves it onto special workspaces. Off by default; toggled
--- with a keybind (resets to off on every config reload).
-
-local on_workspace_active = function(ws)
-	if ws == nil or ws.special then
-		return
-	end
-
-	local pips = hl.get_windows({ title = "Picture in picture", mapped = true }) -- helium
-	if #pips == 0 then
-		pips = hl.get_windows({ title = "Picture-in-Picture", mapped = true }) -- chrome/firefox
-	end
-	if #pips == 0 then
-		return
-	end
-
-	local pip = pips[1]
-	if pip.workspace ~= nil and pip.workspace.name == ws.name then
-		return
-	end
-
-	hl.dispatch(hl.dsp.window.move({ window = pip, workspace = ws, follow = false }))
-end
-
-local pip_follow_sub = nil
-
-local toggle_pip_follow = function()
-	if pip_follow_sub ~= nil and pip_follow_sub:is_active() then
-		pip_follow_sub:remove()
-		pip_follow_sub = nil
-		hl.notification.create({ text = "PiP follow: off", timeout = 1500 })
-	else
-		pip_follow_sub = hl.on("workspace.active", on_workspace_active)
-		on_workspace_active(hl.get_active_workspace())
-		hl.notification.create({ text = "PiP follow: on", timeout = 1500 })
-	end
-end
-
-hl.bind(mainMod .. " + ALT + P", toggle_pip_follow)
-
--- Global shortcuts
+-- Shell-level actions live in quickshell so the palette can trigger the same
+-- state: volume OSD, lock, palette, timers, picture-in-picture follow and the
+-- per-window Helium HDR opt-in.
+hl.bind(mainMod .. " + ALT + P", hl.dsp.global("quickshell:pip-follow"))
+hl.bind(mainMod .. " + ALT + H", hl.dsp.global("quickshell:helium-hdr"))
 hl.bind(mainMod .. " + ALT + L", hl.dsp.global("quickshell:lock"))
 hl.bind(mainMod .. " + D", hl.dsp.global("quickshell:palette"))
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.global("quickshell:remote"))
@@ -136,28 +99,6 @@ for _, ws in ipairs(special_workspaces) do
 	hl.bind(mainMod .. " + " .. ws.key, hl.dsp.workspace.toggle_special(ws.name))
 	hl.bind(mainMod .. " + CTRL + " .. ws.key, hl.dsp.window.move({ workspace = "special:" .. ws.name, silent = true }))
 end
-
--- HDR opt-in lasts for this Helium window; re-enter fullscreen to refresh color feedback.
-hl.bind(mainMod .. " + ALT + H", function()
-	local win = hl.get_active_window()
-	if win == nil or win.class ~= "helium" then
-		return
-	end
-
-	local enabled = false
-	for _, tag in ipairs(win.tags) do
-		if tag == "hdr-enabled" then
-			enabled = true
-			break
-		end
-	end
-
-	hl.dispatch(hl.dsp.window.tag({ window = win, tag = enabled and "-hdr-enabled" or "+hdr-enabled" }))
-	hl.notification.create({
-		text = (enabled and "Helium HDR: off" or "Helium HDR: allowed") .. ". Re-enter fullscreen to apply.",
-		timeout = 4000,
-	})
-end)
 
 -- Window management
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())

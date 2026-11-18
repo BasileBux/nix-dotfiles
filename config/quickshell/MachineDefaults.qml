@@ -34,6 +34,9 @@ Singleton {
         }
     ]
     readonly property var balancedCommand: setCommand.concat([profiles[1]])
+    // Mirrors my.hyprland.brightness on simon; empty when the host has none.
+    readonly property string brightnessKeyboard: "asus::kbd_backlight"
+    readonly property string brightnessMonitor: "amdgpu_bl2"
     readonly property var ecoCommand: setCommand.concat([profiles[0]])
     readonly property var getterCommand: ["powerprofilesctl", "get"]
     readonly property var performanceCommand: setCommand.concat([profiles[2]])

@@ -99,6 +99,15 @@
           }, tmux: ${if h.tmux or true then "true" else "false"} },"
         ) remoteHosts;
 
+        # Brightness controls reuse the device names the Hyprland keybinds use,
+        # so both drive the same hardware even when the panel has several
+        # backlights. A host without the hyprland module reports null and the
+        # palette hides those actions.
+        brightnessDevices = {
+          monitor = osConfig.my.hyprland.brightness.monitor or null;
+          keyboard = osConfig.my.hyprland.brightness.keyboard or null;
+        };
+
         generateMachineOverrides =
           c:
           let
@@ -121,6 +130,8 @@
                               builtins.toJSON (pp.setCommand ++ [ perf ])
                             }
                             readonly property var getterCommand: ${builtins.toJSON pp.getterCommand}
+                            readonly property var brightnessMonitor: ${builtins.toJSON brightnessDevices.monitor}
+                            readonly property var brightnessKeyboard: ${builtins.toJSON brightnessDevices.keyboard}
                             readonly property var remoteHosts: [
             ${lib.concatStringsSep "\n" generateRemoteHosts}
                             ]

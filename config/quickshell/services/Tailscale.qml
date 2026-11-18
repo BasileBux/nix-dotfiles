@@ -209,4 +209,7 @@ Singleton {
 
         onTriggered: root.refresh()
     }
+    // toggle() reads `running` to decide up from down, and the palette can call
+    // it without the panel having ever been opened.
+    Component.onCompleted: refresh()
 }

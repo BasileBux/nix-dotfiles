@@ -14,8 +14,27 @@ Search prefixes route the query: bare text searches widgets/commands, `:` apps,
 `?` web, `!` shell commands. `Esc` backs out, `Ctrl+letter` on Home
 opens the matching panel.
 
+Bare text also searches every system action the Hyprland keybinds reach:
+lock/logout/reboot/shutdown, media transport, volume, panel brightness and
+keyboard backlight, screenshots (copied to the clipboard, like Super+S), app
+launchers, the special workspaces, Do Not Disturb, Wi-Fi, Bluetooth, Tailscale
+(including Taildrop receive), PiP follow, the Helium HDR opt-in, notification
+dismissal and the power profiles. Brightness entries only exist on hosts that
+declare `my.hyprland.brightness` (rendered into `MachineOverrides.qml`), so the
+palette drives the same devices as the XF86 keys.
+
+Three typed inputs add an action on top of the matches:
+
+| typed | result |
+|---|---|
+| `25m pizza` | create a timer or alarm (see below) |
+| `vol 40`, `volume +5` | set the output volume (absolute, or relative with `+`/`-`) |
+| `kamina`, `ssh kam`, `remote kam` | SSH into the fleet host, tmux session attached |
+
 Global shortcuts: `quickshell:palette` (toggle), `quickshell:lock` (Power view),
-`quickshell:remote`. Extra direct menus: `quickshell ipc call palette openView <id>`.
+`quickshell:remote`, `quickshell:timers`, `quickshell:volume-up/down/mute`,
+`quickshell:pip-follow`, `quickshell:helium-hdr`. Extra direct menus:
+`quickshell ipc call palette openView <id>`.
 The Remote view lists the fleet (hosts defined in `modules/quickshell.mod.nix`,
 rendered into `MachineOverrides.qml`): online status from tailscale peers
 (ssh probe for hosts outside the tailnet), and tmux-only sessions per host
@@ -27,6 +46,20 @@ Hyprland blurs the palette via a `hl.layer_rule` matching the
 
 Notification toasts still appear top-right on their own; the persistent
 notification center is a palette view.
+
+### Desktop toggles
+
+Two toggles are stateful, so they live in `services/HyprActions.qml` rather than
+in the Hyprland config: the Hyprland keybinds (Super+Alt+P, Super+Alt+H) forward
+to the `quickshell:pip-follow` / `quickshell:helium-hdr` global shortcuts, which
+means the keybind and the palette entry flip the same state. PiP follow moves
+the picture-in-picture window onto whichever regular workspace becomes active;
+the HDR opt-in reads the focused window's tags with `hyprctl -j activewindow`
+and flips the `hdr-enabled` tag, so the tag stays the single source of truth.
+Both report the result through a notification.
+
+The volume entries reuse the `quickshell:volume-*` global shortcuts, so changing
+the volume from the palette raises the same OSD as the media keys.
 
 ### Timers and alarms
 

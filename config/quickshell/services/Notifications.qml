@@ -38,6 +38,13 @@ Singleton {
         notification.tracked = false;
         root.closeRequested(notification);
     }
+    // Clear the center and any live toast: what "dismiss everything" means
+    // from the palette. Untracking alone would leave the toasts on screen.
+    function dismissAll() {
+        const list = root.tracked.slice();
+        for (let i = 0; i < list.length; i++)
+            root.close(list[i]);
+    }
     // True when the sender asked for a toast without the usual ping and even
     // under DND (`--hint=boolean:quickshell-silent:1`).
     function isSilent(notification) {

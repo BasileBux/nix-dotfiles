@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import ".."
+import "../services" as Services
 import "views" as Views
 
 PanelWindow {
@@ -300,6 +301,20 @@ PanelWindow {
         name: "timers"
 
         onPressed: PaletteState.toggle("timers")
+    }
+    GlobalShortcut {
+        description: "Keep the picture-in-picture window on the active workspace"
+
+        name: "pip-follow"
+
+        onPressed: Services.HyprActions.togglePipFollow()
+    }
+    GlobalShortcut {
+        description: "Allow HDR in the focused Helium window"
+
+        name: "helium-hdr"
+
+        onPressed: Services.HyprActions.toggleHeliumHdr()
     }
 
     // Direct menu opens without a dedicated global shortcut, e.g.:
