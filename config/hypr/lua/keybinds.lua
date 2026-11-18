@@ -92,6 +92,7 @@ local special_workspaces = {
 	{ key = "apostrophe", name = "scratch" },
 	{ key = "Return", name = "quick-ai" },
 	{ key = "slash", name = "todo" },
+	{ key = "n", name = "notes" },
 	{ key = "period", name = "junk_1" },
 	{ key = "comma", name = "junk_2" },
 }

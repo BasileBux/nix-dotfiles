@@ -380,6 +380,11 @@ Item {
             keywords: "todo task list"
         },
         {
+            name: "notes",
+            icon: "xmarked-list",
+            keywords: "org notes refile journal"
+        },
+        {
             name: "junk_1",
             icon: "drive",
             keywords: "junk scratchpad temporary"

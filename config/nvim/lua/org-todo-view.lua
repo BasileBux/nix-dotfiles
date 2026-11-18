@@ -462,6 +462,9 @@ function M.setup()
 			end, "Agenda: hide subtasks")
 			map("zR", expand_all, "Agenda: show all subtasks")
 			map("zM", collapse_all, "Agenda: hide all subtasks")
+			map("<leader>r", function()
+				vim.cmd.edit("~/orgfiles/refile.org")
+			end, "Agenda: open refile.org inbox")
 		end,
 	})
 end

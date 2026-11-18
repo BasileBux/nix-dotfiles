@@ -26,6 +26,9 @@ vim.keymap.set("n", "-", "<CMD>Oil<CR>", { desc = "Open oil file picker" })
 vim.api.nvim_create_user_command("Ex", function()
 	require("oil").open()
 end, { desc = "Open the file explorer" })
+vim.api.nvim_create_user_command("Notes", function()
+	require("oil").open("~/orgfiles/notes")
+end, { desc = "Open the org notes folder" })
 
 -- fff.nvim
 vim.g.fff = { prompt = "🦦 " }

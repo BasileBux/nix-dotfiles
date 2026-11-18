@@ -10,6 +10,13 @@ require("orgmode").setup(vim.tbl_extend("force", {
 			org_agenda = "<leader>a",
 			org_capture = "<leader>c",
 		},
+		-- move the refile *action* off <leader>r so that key opens refile.org
+		org = {
+			org_refile = "<leader>or",
+		},
+		agenda = {
+			org_agenda_refile = "<leader>or",
+		},
 	},
 
 	org_agenda_hide_empty_blocks = true,
@@ -39,7 +46,7 @@ vim.lsp.enable("org")
 vim.api.nvim_create_user_command("Refile", function()
 	vim.cmd.edit("~/orgfiles/refile.org")
 end, { desc = "Open refile.org inbox as a regular buffer" })
-vim.keymap.set("n", "<leader>r", "<cmd>Inbox<cr>", { desc = "Open org inbox (refile.org)" })
+vim.keymap.set("n", "<leader>r", "<cmd>Refile<cr>", { desc = "Open org inbox (refile.org)" })
 
 -- `:Todo`, the "TODOs by section" view: deadlines and collapsible subtasks
 todo_view.setup()

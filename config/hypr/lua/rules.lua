@@ -90,7 +90,7 @@ hl.window_rule({
 
 local popup_width = 0.8
 local popup_height = 0.8
-local popups = { "scratch", "todo", "quick-ai" }
+local popups = { "scratch", "todo", "quick-ai", "notes" }
 
 for _, popup in ipairs(popups) do
 	hl.window_rule({
@@ -116,6 +116,7 @@ local special_ws_commands = {
 	["special:scratch"] = "kitty --title='scratch' -e nu -c '" .. editor .. " ~/scratch.md'",
 	["special:todo"] = "kitty --title='todo' -e nu -c '" .. editor .. " +Todo'",
 	["special:quick-ai"] = "kitty --title='quick-ai' -d ~/tmp/quick-ai -e nu -c 'VISUAL=" .. editor .. " pi'",
+	["special:notes"] = "kitty --title='notes' -e nu -c '" .. editor .. " +Notes'",
 }
 
 hl.on("workspace.created", function(ws)
