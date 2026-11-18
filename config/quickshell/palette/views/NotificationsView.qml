@@ -46,6 +46,9 @@ Item {
                 break;
             }
         }
+        // Let the shell react to its own notifications (the timer alarm opens
+        // the timers view).
+        Services.Notifications.activated(notification);
         var desktopEntry = (notification.desktopEntry || "").toLowerCase();
         if (desktopEntry !== "") {
             for (var j = 0; j < Hyprland.toplevels.values.length; j++) {

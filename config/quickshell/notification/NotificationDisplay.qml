@@ -33,6 +33,19 @@ PanelWindow {
             }
         }
     }
+    // Drop the popup for a notification the shell closed itself (its sender is
+    // gone, so the popup must not linger until it is clicked).
+    function dismissNotification(notification) {
+        if (!notification)
+            return;
+        for (let i = 0; i < popupModel.count; i++) {
+            const wrapper = popupModel.get(i).notification;
+            if (wrapper && wrapper.notif === notification) {
+                root.removeNotification(wrapper);
+                return;
+            }
+        }
+    }
     // Dismiss every popup without untracking the notifications: used when the
     // palette's notifications view opens (it shows the same tracked list).
     // Removes one by one so every popup plays its slide-out animation.

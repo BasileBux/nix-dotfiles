@@ -41,15 +41,18 @@ Item {
     }
 
     Connections {
+        function onCloseRequested(notification) {
+            notificationDisplay.dismissNotification(notification);
+        }
         function onReceived(notification) {
             // Hidden while the notification center is open — it shows the
             // same list itself.
-            if (Services.Notifications.doNotDisturb)
+            if (Services.Notifications.doNotDisturb && !Services.Notifications.bypassesDnd(notification))
                 return;
             if (PaletteState.visible && PaletteState.viewId === "notifications")
                 return;
 
-            if (Services.Notifications.audioEnabled) {
+            if (Services.Notifications.audioEnabled && !Services.Notifications.isSilent(notification)) {
                 let sound = notification.urgency === NotificationUrgency.Critical ? Globals.sounds.bigPing : Globals.sounds.smallPing;
                 Globals.playSoundLoud(sound);
             }

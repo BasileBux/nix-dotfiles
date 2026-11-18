@@ -3,6 +3,7 @@ import Quickshell.Hyprland
 import Quickshell.Services.Notifications
 import QtQuick
 import QtQuick.Layouts
+import "../services" as Services
 import "../widgets" as Widgets
 import ".."
 
@@ -42,6 +43,10 @@ Rectangle {
                     break;
                 }
             }
+
+            // Let the shell react to its own notifications (the timer alarm
+            // opens the timers view).
+            Services.Notifications.activated(root.notif);
 
             // Focus the sending app's window via Hyprland dispatch
             var desktopEntry = (root.notif.desktopEntry || "").toLowerCase();

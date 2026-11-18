@@ -28,6 +28,34 @@ Hyprland blurs the palette via a `hl.layer_rule` matching the
 Notification toasts still appear top-right on their own; the persistent
 notification center is a palette view.
 
+### Timers and alarms
+
+The Timers view (Super+Alt+T, or `Ctrl+M` on Home) creates countdowns and
+one-shot alarms. The palette search field is the input. A countdown is the
+default; only the leading keyword makes an alarm, the time format never
+decides:
+
+| typed | result |
+|---|---|
+| `25m`, `25` | 25 minutes |
+| `90s` | 1m30s |
+| `1h30`, `7h30` | 1h30m / 7h30m (`h`/`m`/`s` suffixes, or `1h 30m`) |
+| `7:8`, `7:30` | 7m08s, 7m30s (stopwatch reading: M:S) |
+| `7:30:30` | 7h30m30s (H:M:S) |
+| `25m pizza` | 25 minutes, labeled "pizza" |
+| `alarm 7:30`, `alarm 7h30`, `alarm 7` | alarm at 07:30 / 07:00, next occurrence |
+| `alarm 25m`, `alarm in 1h30` | alarm 25 minutes / 90 minutes from now |
+
+Nothing plays a sound. A finished timer colours the screen edges with the
+accent periwinkle (`widgets/EdgeVignette.qml`, the same glow the low-battery
+vignette uses, with a knocks-then-breath rhythm instead of a heartbeat) and
+posts a silent notification that never expires; clicking it opens the view,
+where the ringing timer has Stop and Snooze 5m. It rings until dismissed.
+
+`quickshell ipc call timers list` (or `start 1500`, `startNamed 1500 Pizza`,
+`alarm 7 30`, `pause`/`resume`/`extend`/`cancel`/`snooze`/`dismiss` with an id)
+drives the same service from a shell.
+
 ## Credits
 
 This configuration was made from scratch but highliy inspired by the [celestia-shell](https://github.com/caelestia-dots/shell)

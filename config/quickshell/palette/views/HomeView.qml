@@ -44,6 +44,7 @@ Item {
         map[Qt.Key_A] = "mixer";
         map[Qt.Key_B] = "bluetooth";
         map[Qt.Key_C] = "clock";
+        map[Qt.Key_M] = "timers"; // tiMers: Ctrl+T is taken by tailscale
         map[Qt.Key_N] = "notifications";
         map[Qt.Key_O] = "apps";
         map[Qt.Key_P] = "power";
@@ -230,6 +231,53 @@ Item {
                             onClicked: Hyprland.dispatch(`hl.dsp.focus({workspace = ${workspaceButton.workspaceIndex}})`)
                         }
                     }
+                }
+            }
+            // Timer pill: only exists while something is running or ringing, so
+            // the dashboard carries no weight when there is nothing to watch.
+            Rectangle {
+                id: timerPill
+
+                readonly property bool ringing: Services.Timers.anyRinging
+                readonly property string label: {
+                    // Revision keeps the countdown live.
+                    Services.Timers.revision;
+                    if (Services.Timers.anyRinging)
+                        return "Stop";
+                    const timers = Services.Timers.timers;
+                    if (timers.length === 0)
+                        return "Timers";
+                    return Services.Timers.formatMs(Services.Timers.remainingMs(timers[0]));
+                }
+
+                border.color: timerPill.ringing ? Globals.accent : "transparent"
+                border.width: 1
+                color: timerPill.ringing ? Globals.accentFill : timerMouse.containsMouse ? Globals.surfaceHover : Globals.surface
+                implicitHeight: 28
+                implicitWidth: timerLabel.implicitWidth + Globals.space4
+                radius: height / 2
+                visible: Services.Timers.count > 0
+
+                Text {
+                    id: timerLabel
+
+                    anchors.centerIn: parent
+                    color: timerPill.ringing ? Globals.accent : Globals.theme.muted
+                    font.family: Globals.theme.fontFamily
+                    font.features: {
+                        "tnum": 1
+                    }
+                    font.pixelSize: Globals.fonts.caption
+                    font.weight: Font.DemiBold
+                    text: timerPill.label
+                }
+                MouseArea {
+                    id: timerMouse
+
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    hoverEnabled: true
+                    onClicked: PaletteState.navigate("timers")
                 }
             }
             Item {

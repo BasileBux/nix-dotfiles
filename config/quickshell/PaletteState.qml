@@ -114,6 +114,12 @@ Singleton {
             keywords: "time date calendar"
         },
         {
+            id: "timers",
+            title: "Timers",
+            icon: "timer",
+            keywords: "timer alarms countdown alarm pomodoro stopwatch remind"
+        },
+        {
             id: "remote",
             title: "Remote",
             icon: "remote",
@@ -198,7 +204,9 @@ Singleton {
         // Empty query routes home; non-empty routes to the prefix's view.
         // Guard: an equal assignment still fires changed signals, which would
         // re-run view routing and bindings on every keystroke.
-        const target = text.length > 0 ? searchView : "home";
+        // The timers view reads the typed duration straight from the query, so
+        // it keeps the query instead of routing to the command search.
+        const target = viewId === "timers" ? "timers" : text.length > 0 ? searchView : "home";
         if (viewId !== target)
             viewId = target;
     }

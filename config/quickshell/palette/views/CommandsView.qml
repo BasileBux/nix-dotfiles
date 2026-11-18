@@ -147,12 +147,45 @@ Item {
     function handleKey(event) {
         list.handleKey(event);
     }
+    // "25m", "7:30" (7m30s), "alarm 7:30" typed as the query becomes the top
+    // action, so creating a timer is Super+D, 25m, Enter. Same grammar as the
+    // timers view; services/Timers.qml owns it.
+    function quickTimer() {
+        const parsed = Services.Timers.parseInput(PaletteState.searchText);
+        if (!parsed)
+            return null;
+        let what;
+        if (parsed.kind !== "alarm") {
+            what = Services.Timers.formatMs(parsed.ms) + " timer";
+        } else if (parsed.ms !== undefined) {
+            what = "alarm in " + Services.Timers.formatMs(parsed.ms);
+        } else {
+            const now = new Date();
+            const at = new Date();
+            at.setHours(parsed.hour, parsed.minute, parsed.second, 0);
+            if (at.getTime() <= now.getTime())
+                at.setDate(at.getDate() + 1);
+            what = Qt.formatDateTime(at, "HH:mm") + " alarm" + (at.getDate() !== now.getDate() ? " tomorrow" : "");
+        }
+        return {
+            caption: parsed.kind === "alarm" ? "Alarm" : "Timer",
+            exec: () => {
+                Services.Timers.create(parsed);
+                PaletteState.close();
+            },
+            icon: "timer",
+            kind: "action",
+            title: "Start " + what + (parsed.label !== "" ? " · " + parsed.label : "")
+        };
+    }
     function rebuild() {
         const s = PaletteState.searchText.toLowerCase();
-        root.entries = root.base.map(e => ({
+        const matches = root.base.map(e => ({
                     e: e,
                     score: PaletteState.getPreparedScore(e.name, e.words, s)
                 })).filter(x => x.score > 0).sort((a, b) => b.score - a.score || a.e.title.localeCompare(b.e.title)).map(x => x.e);
+        const quick = root.quickTimer();
+        root.entries = quick ? [quick].concat(matches) : matches;
     }
     function setProfile(command) {
         profileProc.command = command;
@@ -189,7 +222,7 @@ Item {
             entries: root.entries.map(e => ({
                         title: e.title,
                         icon: e.icon,
-                        caption: e.kind === "view" ? "Panel" : "Action"
+                        caption: e.caption || (e.kind === "view" ? "Panel" : "Action")
                     }))
 
             delegate: PWidgets.Row {

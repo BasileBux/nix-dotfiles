@@ -243,6 +243,10 @@ PanelWindow {
                 anchors.fill: parent
                 visible: PaletteState.viewId === "remote"
             }
+            Views.TimerView {
+                anchors.fill: parent
+                visible: PaletteState.viewId === "timers"
+            }
         }
     }
     Connections {
@@ -290,6 +294,12 @@ PanelWindow {
         name: "remote"
 
         onPressed: PaletteState.toggle("remote")
+    }
+    GlobalShortcut {
+        description: "Open the timers and alarms view"
+        name: "timers"
+
+        onPressed: PaletteState.toggle("timers")
     }
 
     // Direct menu opens without a dedicated global shortcut, e.g.:

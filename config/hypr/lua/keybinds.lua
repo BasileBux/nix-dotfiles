@@ -97,6 +97,9 @@ hl.bind(mainMod .. " + ALT + P", toggle_pip_follow)
 hl.bind(mainMod .. " + ALT + L", hl.dsp.global("quickshell:lock"))
 hl.bind(mainMod .. " + D", hl.dsp.global("quickshell:palette"))
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.global("quickshell:remote"))
+hl.bind(mainMod .. " + ALT + T", hl.dsp.global("quickshell:timers"))
+-- Quick timer from a shell instead of the UI:
+-- hl.bind(mainMod .. " + ALT + SHIFT + T", hl.dsp.exec_cmd("quickshell ipc call timers start 1500"))
 -- Direct palette menus without a dedicated global shortcut, example:
 -- hl.bind(mainMod .. " + ALT + U", hl.dsp.exec_cmd("quickshell ipc call palette openView battery"))
 

@@ -11,7 +11,9 @@ import "../widgets" as Widgets
 PWidgets.Surface {
     id: root
 
-    readonly property string chipLabel: chipLabels[PaletteState.searchView] ?? ""
+    // The timers view reads the query as a duration, so the routing chip would
+    // be lying about where the typed text goes.
+    readonly property string chipLabel: PaletteState.viewId === "timers" ? "" : chipLabels[PaletteState.searchView] ?? ""
     readonly property var chipLabels: ({
             apps: "Apps",
             web: "Web",
