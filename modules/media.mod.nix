@@ -69,10 +69,13 @@
         ];
       in
       {
-        home.packages = with pkgs; [
-          evince
-        ];
-        xdg.mimeApps.defaultApplications = genAttrs mimeTypes (const "org.gnome.Evince.desktop");
+        programs.zathura = {
+          enable = true;
+          options = {
+            selection-clipboard = "clipboard";
+          };
+        };
+        xdg.mimeApps.defaultApplications = genAttrs mimeTypes (const "org.pwmt.zathura.desktop");
       };
   };
 }
