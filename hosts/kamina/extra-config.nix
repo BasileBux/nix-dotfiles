@@ -40,6 +40,15 @@
 
   services.power-profiles-daemon.enable = true;
 
-  # WARNING: TMP FIX
-  networking.firewall.allowedTCPPorts = [ 5232 ];
+  # Android debugging over USB (adb).
+  # systemd >= 258 tags ADB devices with uaccess, but that only grants ACLs
+  # to local seat sessions — over SSH you still get "no permissions", so
+  # grant the adbusers group rw on Samsung USB devices instead.
+  # Samsung vendor id is 04e8 (nix-shell -p usbutils --run "lsusb")
+  services.udev.extraRules = ''
+    SUBSYSTEM=="usb", ATTR{idVendor}=="04e8", MODE="0660", GROUP="adbusers", TAG+="uaccess"
+  '';
+  users.groups.adbusers = { };
+  users.users.${config.my.settings.username}.extraGroups = [ "adbusers" ];
+  environment.systemPackages = [ pkgs.android-tools ];
 }
