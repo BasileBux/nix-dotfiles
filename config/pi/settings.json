@@ -1,15 +1,15 @@
 {
   "defaultProvider": "zai",
-  "defaultModel": "glm-5.3-flash",
+  "defaultModel": "deepseek/deepseek-flash",
   "defaultThinkingLevel": "high",
   "hideThinkingBlock": true,
   "collapseChangelog": true,
   "enabledModels": [
-    "zai/glm-5.3-flash",
     "deepseek/deepseek-flash",
+    "openai/gpt-6.2-sol",
+    "zai/glm-5.3-flash",
     "openai/gpt-6-luna",
-    "openai-codex/gpt-6-luna",
-    "openai/gpt-6.1-sol"
+    "openai-codex/gpt-6-luna"
   ],
   "enableInstallTelemetry": false,
   "packages": [
