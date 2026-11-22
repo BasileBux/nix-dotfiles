@@ -98,6 +98,21 @@
         pkgs,
         ...
       }:
+      let
+        tailscale = lib.getExe config.services.tailscale.package;
+        # tailscaled is active long before it holds a netmap; `serve` and
+        # `set` fail with "netMap is nil" during that window.
+        waitForRunning = ''
+          running() {
+            ${tailscale} status --json | ${lib.getExe pkgs.jq} -e '.BackendState == "Running"' >/dev/null
+          }
+          for _ in $(seq 1 120); do
+            running && break
+            sleep 1
+          done
+          running || { echo "tailscaled backend never reached Running" >&2; exit 1; }
+        '';
+      in
       {
         config = lib.mkMerge [
           {
@@ -120,10 +135,13 @@
               serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;
-                ExecStop = "${lib.getExe config.services.tailscale.package} set --advertise-routes=";
+                Restart = "on-failure";
+                RestartSec = 5;
+                ExecStop = "${tailscale} set --advertise-routes=";
                 ExecStart = pkgs.writeShellScript "tailscale-routes" ''
                   set -euo pipefail
-                  ${lib.getExe config.services.tailscale.package} set --advertise-routes=${lib.escapeShellArg (lib.concatStringsSep "," config.my.tailscale.routes)}
+                  ${waitForRunning}
+                  ${tailscale} set --advertise-routes=${lib.escapeShellArg (lib.concatStringsSep "," config.my.tailscale.routes)}
                 '';
               };
             };
@@ -143,23 +161,26 @@
               serviceConfig = {
                 Type = "oneshot";
                 RemainAfterExit = true;
-                ExecStop = "${lib.getExe config.services.tailscale.package} serve reset";
+                Restart = "on-failure";
+                RestartSec = 5;
+                ExecStop = "${tailscale} serve reset";
                 ExecStart = pkgs.writeShellScript "tailscale-serve" (
                   lib.concatStringsSep "\n" (
                     [
                       ''
                         set -euo pipefail
+                        ${waitForRunning}
                         # CLI refuses to flip a port's serve type in place,
                         # so start clean to keep the apply declarative.
-                        ${lib.getExe config.services.tailscale.package} serve reset >/dev/null
+                        ${tailscale} serve reset >/dev/null
                       ''
                     ]
                     ++ lib.mapAttrsToList (
                       name: serve:
-                      "${lib.getExe config.services.tailscale.package} serve --bg --service=svc:${name} --https=443 http://127.0.0.1:${toString serve.port}"
+                      "${tailscale} serve --bg --service=svc:${name} --https=443 http://127.0.0.1:${toString serve.port}"
                     ) config.my.tailscale.serve
                     ++ lib.optional (config.my.tailscale.serveRoot != null) (
-                      "${lib.getExe config.services.tailscale.package} serve --bg --https=443 http://127.0.0.1:${toString config.my.tailscale.serveRoot}"
+                      "${tailscale} serve --bg --https=443 http://127.0.0.1:${toString config.my.tailscale.serveRoot}"
                     )
                   )
                 );
