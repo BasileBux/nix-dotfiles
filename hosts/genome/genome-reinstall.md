@@ -92,16 +92,11 @@ That U-Boot path **hangs**, so genome was switched to **nvmd's** modules.
 
 In `~/nixos`:
 
-- **`flake.nix`**: added `nixos-raspberrypi` input, **pinned to the exact commit
-  the installer artifact was built from** so its kernel/firmware closures are
-  cached:
-  ```nix
-  nixos-raspberrypi = {
-    url = "github:nvmd/nixos-raspberrypi/84356fb05fa04cc06df45d479e1e3c6a75540f20";
-  };
-  ```
-  > **Do not** bump this casually — a different rev rebuilds the rpi kernel from
-  > source (~2–3 h on the Pi) because its nixpkgs/kernel package differs.
+- **`flake.nix`**: the original pin (`84356fb05fa04cc06df45d479e1e3c6a75540f20`)
+  matched the installer artifact. Use the current exact pin in `flake.nix` for
+  rebuilds. Before bumping it, check that genome's exact kernel, modules, and
+  firmware outputs are in `nixos-raspberrypi.cachix.org`; a cache miss can mean
+  hours of building on the Pi. Keep nvmd's own `nixpkgs` input.
 - **`lib/mkHost.nix`**: parameterized `nixosSystem` so genome can use nvmd's lib +
   nixpkgs:
   ```nix
