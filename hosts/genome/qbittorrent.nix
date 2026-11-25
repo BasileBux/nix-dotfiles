@@ -100,8 +100,8 @@ in
           # and default connection limits (500/100) caused heavy CPU + power
           # spikes through the exit node and crashed the host twice (2026-09-04).
           GlobalMaxRatio = 1;
-          MaxActiveUploads = 2;
-          GlobalUPSpeedLimit = 8000; # KiB/s
+          MaxActiveUploads = 4;
+          GlobalUPSpeedLimit = 12000; # KiB/s
           MaxConnections = 150;
           MaxUploads = 6;
           MaxConnectionsPerTorrent = 40;
