@@ -41,12 +41,24 @@ let
     val:
     builtins.replaceStrings [ "$(id -u)" "$HOME" "\${HOME}" ] [ uid homeDir homeDir ] (toString val);
 
+    shellArg =
+    val:
+    lib.concatMapStrings (
+      piece:
+      if builtins.isList piece then
+        builtins.head piece
+      else if piece == "" then
+        ""
+      else
+        lib.escapeShellArg piece
+    ) (builtins.split "([$][{][^}]*[}])" val);
+
   varDefs = concatLines (
     lib.mapAttrsToList (
       name: value:
       "${name}=${
         if builtins.hasAttr name config.home.sessionVariables then
-          lib.escapeShellArg (resolveShellRefs value)
+          shellArg (resolveShellRefs value)
         else
           resolveShellRefs value
       }"

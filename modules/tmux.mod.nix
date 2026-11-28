@@ -1,11 +1,9 @@
 {
   flake.module.tmux = {
-    nixos = {
-      environment.sessionVariables.TMUX_TMPDIR = "/run/user/1000";
-    };
     home = {
       programs.tmux = {
         enable = true;
+        secureSocket = false;
         terminal = "tmux-256color";
         baseIndex = 1;
         keyMode = "vi";
